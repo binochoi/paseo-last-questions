@@ -1,4 +1,5 @@
 import type { PluginButtonRegistration, PluginClientContext } from "@getpaseo/plugin/client";
+import { Platform } from "react-native";
 import { LastIcon } from "./client/last";
 import { List } from "./client/list";
 
@@ -25,16 +26,25 @@ export default function contribute(client: PluginClientContext) {
       agentId: id,
       button: {
         title: "마지막 질문",
-        icon: LastIcon,
+        icon: Platform.OS === "web" ? LastIcon : "History",
         behavior: { kind: "popover", Content: List },
       },
     });
     pills.set(id, { workspaceId, pill });
   };
 
-  client.paseo.agents
-    .list({ subscribe: {}, signal: stop.signal })
-    .then(({ subscription }) =>
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const retry = (error: unknown) => {
+    if (stop.signal.aborted || timer) return;
+    console.error("채팅 목록을 읽지 못함", error);
+    timer = setTimeout(() => {
+      timer = undefined;
+      watch();
+    }, 3000);
+  };
+  const watch = () => {
+    void client.paseo.agents.list({ subscribe: {}, signal: stop.signal }).then(({ subscription }) => {
+      if (stop.signal.aborted) return;
       subscription.subscribe({
         snapshot({ entries }) {
           const ids = new Set(entries.map(({ agent }) => agent.id));
@@ -47,14 +57,15 @@ export default function contribute(client: PluginClientContext) {
           if (update.kind === "remove") remove(update.agentId);
           else add(update.agent);
         },
-      }),
-    )
-    .catch((error) => {
-      if (!stop.signal.aborted) console.error("채팅 목록을 읽지 못함", error);
-    });
+        error: retry,
+      });
+    }).catch(retry);
+  };
+  watch();
 
   return () => {
     stop.abort();
+    if (timer) clearTimeout(timer);
     for (const id of [...pills.keys()]) remove(id);
   };
 }

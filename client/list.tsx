@@ -1,9 +1,9 @@
-import { type PluginButtonContentProps, usePaseo } from "@getpaseo/plugin/client";
+import { type PluginButtonContentProps, useRpc } from "@getpaseo/plugin/client";
 import { ScrollView } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Text, View } from "react-native";
-import { getAsks } from "./asks";
+import { asksRpc } from "../shared/asks";
 
 export function showTime(time: string) {
   const date = new Date(time);
@@ -16,11 +16,11 @@ export function showTime(time: string) {
 export function List(props: PluginButtonContentProps) {
   const { theme, layout } = props;
   const agentId = props.context === "agent" ? props.agentId : "";
-  const paseo = usePaseo();
+  const read = useRpc(asksRpc);
   const scroll = useRef<any>(null);
   const { data, error } = useQuery({
     queryKey: ["asks", agentId],
-    queryFn: () => getAsks(paseo.agents.ref(agentId)),
+    queryFn: () => read({ agentId }),
     staleTime: 0,
     refetchOnMount: "always",
   });
