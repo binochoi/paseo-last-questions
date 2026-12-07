@@ -1,9 +1,10 @@
-import { type PluginButtonContentProps, useRpc } from "@getpaseo/plugin/client";
+import { type PluginButtonContentProps, useRpc, useTranslation } from "@getpaseo/plugin/client";
 import { ScrollView } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Text, View } from "react-native";
 import { asksRpc } from "../shared/asks";
+import { text } from "./text";
 
 export function showTime(time: string) {
   const date = new Date(time);
@@ -16,6 +17,7 @@ export function showTime(time: string) {
 export function List(props: PluginButtonContentProps) {
   const { theme, layout } = props;
   const agentId = props.context === "agent" ? props.agentId : "";
+  const { t } = useTranslation(text);
   const read = useRpc(asksRpc);
   const scroll = useRef<any>(null);
   const { data, error } = useQuery({
@@ -29,14 +31,14 @@ export function List(props: PluginButtonContentProps) {
   const width = layout.compact ? undefined : 392;
 
   if (!data?.length) {
-    const note = error ? "질문을 불러오지 못했어요." : data ? "아직 질문이 없어요." : "불러오는 중…";
+    const note = t(error ? "failed" : data ? "none" : "loading");
     return <Text style={{ width, padding: 16, color: foregroundMuted }}>{note}</Text>;
   }
 
   return (
     <View style={{ width }}>
       <Text style={{ padding: 8, color: foreground, fontSize: 15, fontWeight: "600" }}>
-        이전 질문
+        {t("old")}
       </Text>
       <ScrollView
         ref={scroll}
@@ -64,7 +66,7 @@ export function List(props: PluginButtonContentProps) {
                 {ask.text}
               </Text>
               {i === data.length - 1 && (
-                <Text style={{ color: accent, fontSize: 12 }}>마지막 질문</Text>
+                <Text style={{ color: accent, fontSize: 12 }}>{t("last")}</Text>
               )}
             </View>
           </View>

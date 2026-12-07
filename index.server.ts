@@ -45,7 +45,7 @@ export default function contribute(server: PluginServerContext) {
           id: String(seqStart),
           keys: [item.messageId, item.clientMessageId].filter((key) => key !== undefined),
           time: timestamp,
-          text: item.text.trim() || "(첨부만 보냄)",
+          text: item.text.trim() || "(attachment only)",
         }] : []);
         const index = old?.length ? items.findIndex((item) => item.id === old[old.length - 1].id) : -1;
         if (index >= 0) {

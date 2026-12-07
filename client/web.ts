@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import type { Ask } from "./asks";
+import type { Say } from "./text";
 
 const isWeb = Platform.OS === "web";
 
@@ -12,7 +13,7 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 // 대화 목록 맨 끝에 마지막 질문 줄을 붙인다. start는 입력창 위 버튼 안에 있는 요소다.
 // getOld는 이전 질문을 읽는다. 펼칠 때만 부른다.
-export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time: string) => string): Row {
+export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time: string) => string, say: Say): Row {
   if (!isWeb || !start) return { draw() {}, remove() {} };
   // 카드를 붙인 뒤에만 버튼을 숨긴다.
   const pill = start.closest("button, [role=button]");
@@ -102,7 +103,7 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
   };
   const link = (el: any, getAsk: () => Ask | undefined) => {
     el.tabIndex = 0;
-    el.title = "이 질문으로 이동";
+    el.title = say("jump");
     el.setAttribute("role", "button");
     const run = () => {
       const ask = getAsk();
@@ -125,14 +126,14 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
   let oldOpen = false;
   let edge = "";
   const foldOld = () => {
-    more.textContent = oldOpen ? "이전 질문 닫기 ▴" : "이전 질문 보기 ▾";
+    more.textContent = oldOpen ? say("hideOld") : say("showOld");
     more.style.display = open ? "block" : "none";
     old.style.display = open && oldOpen ? "block" : "none";
     more.setAttribute("aria-expanded", String(oldOpen));
   };
   // 가까운 질문이 위에 오게 최근 것부터 보여준다.
   const fillOld = async () => {
-    if (!old.childElementCount) old.textContent = "불러오는 중…";
+    if (!old.childElementCount) old.textContent = say("loading");
     old.style.padding = "0 14px 12px";
     try {
       const asks = await getOld();
@@ -146,9 +147,9 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
         link(item, () => ask);
         return item;
       });
-      old.replaceChildren(...(items.length ? items : ["이전 질문이 없어요."]));
+      old.replaceChildren(...(items.length ? items : [say("noOld")]));
     } catch {
-      old.textContent = "질문을 불러오지 못했어요.";
+      old.textContent = say("failed");
     }
   };
   more.addEventListener("click", async () => {
@@ -163,7 +164,7 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
     foldOld();
     body.style.display = open ? "block" : "none";
     line.style.visibility = open ? "hidden" : "visible";
-    mark.textContent = open ? "닫기 ▴" : "열기 ▾";
+    mark.textContent = open ? say("close") : say("open");
     head.setAttribute("aria-expanded", String(open));
   };
   head.addEventListener("click", () => {
@@ -197,7 +198,7 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
   return {
     draw(ask, look) {
       last = ask;
-      name.textContent = `마지막 질문 · ${showTime(ask.time)}`;
+      name.textContent = `${say("last")} · ${showTime(ask.time)}`;
       line.textContent = body.textContent = ask.text;
       Object.assign(card.style, { background: look.back, border: `1px solid ${look.line}` });
       edge = `1px solid ${look.line}`;

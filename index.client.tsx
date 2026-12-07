@@ -2,6 +2,7 @@ import type { PluginButtonRegistration, PluginClientContext } from "@getpaseo/pl
 import { Platform } from "react-native";
 import { LastIcon } from "./client/last";
 import { List } from "./client/list";
+import { text } from "./client/text";
 
 type Agent = { id: string; workspaceId?: string | null };
 
@@ -25,7 +26,7 @@ export default function contribute(client: PluginClientContext) {
       workspaceId,
       agentId: id,
       button: {
-        title: "마지막 질문",
+        title: text.message("last"),
         icon: Platform.OS === "web" ? LastIcon : "History",
         behavior: { kind: "popover", Content: List },
       },
@@ -36,7 +37,7 @@ export default function contribute(client: PluginClientContext) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const retry = (error: unknown) => {
     if (stop.signal.aborted || timer) return;
-    console.error("채팅 목록을 읽지 못함", error);
+    console.error("Couldn't read the chat list", error);
     timer = setTimeout(() => {
       timer = undefined;
       watch();
