@@ -9,7 +9,7 @@ See [OVERVIEW.md](OVERVIEW.md) for details ([한국어](OVERVIEW.ko.md)).
 ## Install
 
 ```bash
-paseo plugin add git:binochoi/paseo-last-questions
+paseo plugin add npm:@binochoi/paseo-last-questions
 ```
 
 Requires Paseo 0.18.1 or later. MIT license.

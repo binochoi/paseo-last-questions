@@ -1,6 +1,5 @@
 {
-  "name": "last-questions",
-  "private": true,
+  "name": "@binochoi/paseo-last-questions",
   "version": "0.1.0",
   "files": [
     "paseo-plugin.json",
@@ -27,5 +26,13 @@
     "zod": "^4.4.3"
   },
   "description": "Pins your last question at the end of the chat and lets you jump back to earlier questions.",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/binochoi/paseo-last-questions.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }
