@@ -1,5 +1,5 @@
 {
-  "name": "@binochoi/paseo-last-questions",
+  "name": "paseo-last-questions",
   "version": "0.1.0",
   "files": [
     "paseo-plugin.json",
