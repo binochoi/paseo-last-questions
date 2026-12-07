@@ -1,0 +1,18 @@
+{
+  "id": "last-questions",
+  "name": "Last questions",
+  "description": "Pins your last question at the end of the chat and lets you jump back to earlier questions.",
+  "media": [
+    "assets/screenshot.png",
+    "assets/demo.mp4"
+  ],
+  "requirements": {
+    "paseo": ">=0.18.1"
+  },
+  "translations": {
+    "ko": {
+      "name": "이전 질문 보기",
+      "description": "채팅 끝에 마지막 질문을 붙여 두고, 예전 질문으로 바로 이동합니다."
+    }
+  }
+}
