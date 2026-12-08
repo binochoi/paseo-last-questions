@@ -55,18 +55,26 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
 
   let last: Ask | undefined;
   let jump = 0;
-  const findRoot = () => {
+  // 앱은 전에 연 채팅을 숨겨서 남겨 두므로, 화면에 보이는 채팅을 고른다.
+  const findChat = () => {
     for (let el = start.parentElement; el; el = el.parentElement) {
-      if (el.querySelector(CHAT)) return el;
+      const chat = [...el.querySelectorAll(CHAT)].find((it: any) => it.clientHeight > 0);
+      if (chat) return chat as any;
     }
   };
-  const findChat = () => findRoot()?.querySelector(CHAT);
+  // 보이는 채팅과 같은 화면에 있는 왼쪽 눈금을 찾는다.
+  const findTick = (id: string) => {
+    for (let el = findChat(); el; el = el.parentElement) {
+      const rail = el.querySelector('[data-testid="chat-outline-rail"]');
+      if (rail) return rail.clientHeight > 0 ? rail.querySelector(`[data-testid="chat-outline-tick-${id}"]`) : null;
+    }
+  };
 
   // 채팅에서 그 질문이 있는 곳으로 간다.
   const go = async (ask: Ask) => {
     const now = ++jump;
     // 왼쪽 눈금이 있으면 눌러서 간다. 아직 안 불러온 질문도 앱이 불러와 준다.
-    const tick = findRoot()?.querySelector(`[data-testid="chat-outline-tick-${ask.id}"]`);
+    const tick = findTick(ask.id);
     if (tick) return tick.click();
     // 창이 좁으면 눈금이 없다. 질문이 나올 때까지 위로 올라간다.
     const chat = findChat();
