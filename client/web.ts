@@ -55,11 +55,12 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
 
   let last: Ask | undefined;
   let jump = 0;
-  // 앱은 전에 연 채팅을 숨겨서 남겨 두므로, 화면에 보이는 채팅을 고른다.
+  // 앱은 전에 연 채팅을 숨겨서 남겨 두므로, 이 버튼과 가장 가까운 채팅을 고른다.
+  // 그 채팅이 숨어 있으면 고르지 않는다. 더 위로 올라가면 다른 채팅에 카드가 붙는다.
   const findChat = () => {
     for (let el = start.parentElement; el; el = el.parentElement) {
-      const chat = [...el.querySelectorAll(CHAT)].find((it: any) => it.clientHeight > 0);
-      if (chat) return chat as any;
+      const chat = el.querySelector(CHAT);
+      if (chat) return chat.clientHeight > 0 ? chat : undefined;
     }
   };
   // 보이는 채팅과 같은 화면에 있는 왼쪽 눈금을 찾는다.
@@ -183,7 +184,11 @@ export function addRow(start: any, getOld: () => Promise<Ask[]>, showTime: (time
   const place = () => {
     const list = findChat()?.firstElementChild;
     if (!list || !body.textContent) return;
-    if (row.parentElement !== list) list.append(row);
+    if (row.parentElement !== list) {
+      // 다른 카드가 먼저 붙어 있으면 치운다.
+      for (const el of list.querySelectorAll("[data-last-question]")) el.remove();
+      list.append(row);
+    }
     if (pill) pill.style.display = "none";
     // 다른 줄과 폭을 맞춘다.
     const rows = list.querySelectorAll("[data-history-row-id] > *");
